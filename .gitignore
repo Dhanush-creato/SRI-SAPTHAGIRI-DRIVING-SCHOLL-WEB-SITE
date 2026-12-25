@@ -1,0 +1,9 @@
+node_modules/
+react-app/node_modules/
+react-app/dist/
+.firebase/
+.env
+.env.*
+*.log
+.DS_Store
+Thumbs.db

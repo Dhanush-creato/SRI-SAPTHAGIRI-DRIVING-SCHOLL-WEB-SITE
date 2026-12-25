@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>3D Driving Simulator – Sri Sapthagiri Driving School</title>
+  <meta name="description" content="Practice car driving – clutch, gears 1-5, steering, indicators, horn and braking – in this interactive 3D simulator by Sri Sapthagiri Driving School." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="3d-effects.css?v=4" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #090d16; --text: #f8fafc; --muted: #94a3b8;
+      --primary: #f97316; --primary-dark: #ea580c; --border: rgba(255,255,255,0.12);
+    }
+    html, body {
+      min-height: 100vh; background: var(--bg); color: var(--text);
+      font-family: 'Inter', sans-serif; overflow-x: hidden;
+    }
+
+    /* ── TOP BAR ── */
+    .sim-topbar {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(9, 13, 22, 0.95);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid rgba(249, 115, 22, 0.3);
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 24px; gap: 12px; flex-wrap: wrap;
+    }
+    .sim-back-btn {
+      display: flex; align-items: center; gap: 8px;
+      background: rgba(249, 115, 22, 0.15);
+      border: 1px solid rgba(249, 115, 22, 0.4);
+      border-radius: 50px; padding: 8px 18px;
+      color: #f97316; font-family: 'Outfit', sans-serif;
+      font-size: 0.9rem; font-weight: 800; cursor: pointer;
+      text-decoration: none; transition: all 0.2s;
+    }
+    .sim-back-btn:hover {
+      background: #f97316; color: #ffffff; border-color: #f97316; box-shadow: 0 0 20px rgba(249,115,22,0.4);
+    }
+    .sim-topbar-brand {
+      display: flex; align-items: center; gap: 12px;
+    }
+    .sim-topbar-logo {
+      height: 48px; width: auto; object-fit: contain;
+    }
+    .sim-topbar-title {
+      font-family: 'Outfit', sans-serif; font-size: 1.2rem;
+      font-weight: 900; color: var(--text); line-height: 1.1;
+    }
+    .sim-topbar-title span { color: #f97316; }
+
+    /* ── MAIN CONTENT ── */
+    .sim-container {
+      max-width: 900px; margin: 24px auto; padding: 0 16px 40px;
+    }
+
+    .sim-frame {
+      background: #0f172a;
+      border: 2px solid rgba(249, 115, 22, 0.3);
+      border-radius: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+      overflow: hidden;
+    }
+
+    /* Challenge Header */
+    .sim-challenge-bar {
+      background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+      padding: 16px 24px; border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; items-center; justify-content: space-between; gap: 12px;
+    }
+    .sim-chal-info { flex: 1; }
+    .sim-chal-name { font-family: 'Outfit', sans-serif; font-weight: 900; font-size: 1.1rem; color: #ffffff; }
+    .sim-chal-desc { font-size: 0.85rem; color: var(--muted); }
+
+    /* Quick Action Controls */
+    .sim-actions-bar {
+      display: flex; gap: 10px; flex-wrap: wrap; padding: 12px 24px;
+      background: rgba(255,255,255,0.02); border-bottom: 1px solid var(--border);
+      align-items: center; justify-content: space-between;
+    }
+    .action-btn {
+      background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.15);
+      color: #ffffff; border-radius: 50px; padding: 6px 14px;
+      font-size: 0.8rem; font-weight: 700; cursor: pointer; transition: all 0.2s;
+    }
+    .action-btn:hover { background: rgba(249,115,22,0.2); border-color: #f97316; color: #f97316; }
+    .action-btn.active-sig { background: #f97316; color: #ffffff; animation: pulse 0.6s infinite alternate; }
+
+    /* Road Canvas View */
+    .sim-road-view {
+      position: relative; width: 100%; height: 320px; background: #050b14;
+    }
+    #roadCanvas { width: 100%; height: 100%; display: block; }
+
+    /* Instruction bar */
+    .sim-instruction {
+      background: #f97316; color: #ffffff; text-align: center;
+      padding: 10px 16px; font-weight: 800; font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    /* Pedals & Controls Grid */
+    .sim-controls-grid {
+      padding: 24px; display: grid; gap: 16px;
+    }
+    .sim-controls-row {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+    }
+    .sim-btn {
+      background: #1e293b; border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 16px; padding: 16px 12px; text-align: center;
+      color: #ffffff; cursor: pointer; transition: all 0.15s;
+      user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    .sim-btn:hover { border-color: #f97316; transform: translateY(-2px); }
+    .sim-btn:active, .sim-btn.active-btn { background: #f97316 !important; transform: translateY(1px); }
+    .sim-btn-clutch { border-left: 4px solid #3b82f6; }
+    .sim-btn-brake { border-left: 4px solid #ef4444; }
+    .sim-btn-gas { border-left: 4px solid #22c55e; }
+
+    .sim-btn-icon { font-size: 1.5rem; display: block; margin-bottom: 4px; }
+    .sim-btn-label { font-size: 0.7rem; color: var(--muted); display: block; margin-top: 2px; }
+
+    /* Gear Shift buttons */
+    .sim-gears-row {
+      display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+    }
+
+    /* Keyboard help box */
+    .keyboard-help {
+      margin-top: 20px; background: rgba(255,255,255,0.03); border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px; text-align: center; font-size: 0.8rem; color: var(--muted);
+    }
+    .key-badge {
+      background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px; padding: 2px 8px; color: #ffffff; font-weight: 700; margin: 0 2px;
+    }
+  </style>
+</head>
+<body data-page="simulator">
+
+  <!-- Top bar -->
+  <nav class="sim-topbar">
+    <a href="index.html" class="sim-back-btn">← Back to Main Site</a>
+    <div class="sim-topbar-brand">
+      <img src="logo_transparent.png" alt="Sri Sapthagiri Driving School" class="sim-topbar-logo" />
+      <div class="sim-topbar-title">Sri <span>Sapthagiri</span> 3D Driving Simulator</div>
+    </div>
+  </nav>
+
+  <div class="sim-container">
+    <div class="sim-frame">
+      
+      {/* Challenge Bar */}
+      <div class="sim-challenge-bar">
+        <div className="sim-chal-info">
+          <div className="sim-chal-name" id="chalName">🚀 Challenge 1: First Move</div>
+          <div className="sim-chal-desc" id="chalDesc">Reach 20 km/h in 1st gear</div>
+        </div>
+        <div style="font-size:1.5rem;font-weight:900;color:#f97316;" id="simSpdVal">0 <span style="font-size:0.8rem;color:#94a3b8;">KM/H</span></div>
+      </div>
+
+      {/* Actions / Interactive Audio Bar */}
+      <div class="sim-actions-bar">
+        <div style="display:flex;gap:8px;">
+          <button class="action-btn" id="btnHorn">🔊 HORN (H)</button>
+          <button class="action-btn" id="btnSigL">◀ LEFT (L)</button>
+          <button class="action-btn" id="btnSigR">RIGHT ▶ (R)</button>
+        </div>
+        <button class="action-btn" id="btnDayNight">☀️ Day</button>
+      </div>
+
+      {/* 3D Road View */}
+      <div class="sim-road-view" id="simRoadView">
+        <canvas id="roadCanvas"></canvas>
+      </div>
+
+      {/* Instruction Banner */}
+      <div class="sim-instruction" id="simInstruction">
+        🚗 Press <strong>GAS</strong> to start moving. Use <strong>CLUTCH</strong> to shift gears!
+      </div>
+
+      {/* Steering & Controls Grid */}
+      <div class="sim-controls-grid">
+        
+        {/* Steering Wheel Centered */}
+        <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;margin-bottom:8px;">
+          <div className="sim-steering-wheel" id="simSteering" style="width:140px;height:140px;border-radius:50%;border:8px solid #1e293b;background:#0f172a;position:relative;cursor:grab;display:flex;align-items:center;justify-content:center;box-shadow:0 10px 30px rgba(0,0,0,0.5);">
+            <div style="width:100%;height:6px;background:#334155;position:absolute;"></div>
+            <div style="height:100%;width:6px;background:#334155;position:absolute;"></div>
+            <div style="width:48px;height:48px;border-radius:50%;background:#f97316;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font-weight:900;font-size:0.75rem;z-index:2;box-shadow:0 4px 10px rgba(0,0,0,0.3);">
+              SRI
+            </div>
+          </div>
+          <span style="font-size:0.7rem;color:var(--muted);margin-top:6px;font-weight:700;">◄ DRAG OR USE ARROW KEYS TO STEER ►</span>
+        </div>
+
+        {/* Row 1: Clutch, Brake, Gas Pedals */}
+        <div class="sim-controls-row">
+          <button class="sim-btn sim-btn-clutch" id="btnClutch">
+            <span class="sim-btn-icon">🦶</span>
+            <span style="font-size:0.85rem;font-weight:800;">CLUTCH (C)</span>
+            <span class="sim-btn-label">Hold to disengage</span>
+          </button>
+          <button class="sim-btn sim-btn-brake" id="btnBrake">
+            <span class="sim-btn-icon">🛑</span>
+            <span style="font-size:0.85rem;font-weight:800;">BRAKE (S)</span>
+            <span class="sim-btn-label">Hold to slow</span>
+          </button>
+          <button class="sim-btn sim-btn-gas" id="btnGas">
+            <span class="sim-btn-icon">⚡</span>
+            <span style="font-size:0.85rem;font-weight:800;">GAS (W)</span>
+            <span class="sim-btn-label">Hold to accelerate</span>
+          </button>
+        </div>
+
+        {/* Row 2: Gear Shift Buttons */}
+        <div class="sim-gears-row">
+          <button class="sim-btn" id="btnGearDown" style="border-left:4px solid #f97316;">
+            <span class="sim-btn-icon">⬇️</span>
+            <span style="font-size:0.85rem;font-weight:800;">GEAR DOWN</span>
+          </button>
+          <button class="sim-btn" id="btnGearUp" style="border-left:4px solid #f97316;">
+            <span class="sim-btn-icon">⬆️</span>
+            <span style="font-size:0.85rem;font-weight:800;">GEAR UP</span>
+          </button>
+        </div>
+
+      </div>
+
+    </div>
+
+    {/* Keyboard Shortcut Help Box */}
+    <div class="keyboard-help">
+      <strong>Keyboard Shortcuts:</strong>
+      <span class="key-badge">W / ⬆</span> Accelerate &nbsp;|&nbsp;
+      <span class="key-badge">S / ⬇</span> Brake &nbsp;|&nbsp;
+      <span class="key-badge">A / D / ⬅ ➡</span> Steer &nbsp;|&nbsp;
+      <span class="key-badge">C</span> Clutch &nbsp;|&nbsp;
+      <span class="key-badge">H</span> Horn &nbsp;|&nbsp;
+      <span class="key-badge">L / R</span> Turn Indicators
+    </div>
+  </div>
+
+  <script src="3d-effects.js?v=4"></script>
+</body>
+</html>

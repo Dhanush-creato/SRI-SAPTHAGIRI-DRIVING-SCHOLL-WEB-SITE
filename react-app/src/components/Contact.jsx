@@ -119,7 +119,7 @@ export default function Contact() {
           <div className="contact-form-card">
             <h3>Send an Enquiry</h3>
             <form onSubmit={handleSubmit}>
-              <input type="hidden" name="access_key" value="8be7b302-498c-42f0-9eca-a6c60745726a" />
+              <input type="hidden" name="access_key" value={import.meta.env.VITE_WEB3FORMS_KEY || ''} />
               <div className="form-grid-2">
                 <div className="field">
                   <label htmlFor="name">Full Name</label>

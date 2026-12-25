@@ -4,6 +4,10 @@ react-app/dist/
 .firebase/
 .env
 .env.*
+react-app/.env
+react-app/.env.*
+!.env.example
+!react-app/.env.example
 *.log
 .DS_Store
 Thumbs.db

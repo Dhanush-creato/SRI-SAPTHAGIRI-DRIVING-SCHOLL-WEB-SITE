@@ -4,23 +4,23 @@ import { initializeAppCheck, ReCaptchaEnterpriseProvider } from 'firebase/app-ch
 import { getAI, getGenerativeModel, GoogleAIBackend } from 'firebase/ai';
 
 export const WHATSAPP_NUMBER = '919945997639';
-export const RECAPTCHA_SITE_KEY = '6LcAulAuAAAAAGIJz6iAr7K30yS837UCIzvZJzbN';
+export const RECAPTCHA_SITE_KEY = import.meta.env.VITE_RECAPTCHA_SITE_KEY || '';
 
 export const firebaseConfig = {
-  apiKey: 'AIzaSyDfEHZt5Mn7JwY3oMhkHyNOzDOXNNAYyms',
-  authDomain: 'sri-sapthagiri-driving-school.firebaseapp.com',
-  projectId: 'sri-sapthagiri-driving-school',
-  storageBucket: 'sri-sapthagiri-driving-school.firebasestorage.app',
-  messagingSenderId: '643079646739',
-  appId: '1:643079646739:web:eab3eb4452158524f019e6',
-  measurementId: 'G-4GS1JFVE0Z',
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
 };
 
 export const app = initializeApp(firebaseConfig);
 export const db = getFirestore(app);
 
 // Fraud Defense (reCAPTCHA Enterprise Essentials) — public site key only
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && RECAPTCHA_SITE_KEY) {
   initializeAppCheck(app, {
     provider: new ReCaptchaEnterpriseProvider(RECAPTCHA_SITE_KEY),
     isTokenAutoRefreshEnabled: true,
